@@ -1,0 +1,172 @@
+---
+doc_type: system
+authority: supporting
+owner: Alfonso Cruz
+scope: Recorded machine state for fedora-45-fractal (not normative policy)
+---
+
+# Machine State — fedora-45-fractal
+
+**Purpose:** Factual snapshot of the primary development workstation. For install conventions (e.g. AppImages), see `rules/development-environment-policy.md`.
+
+**Last updated:** 2026-12-16
+
+---
+
+## Identity
+
+| Field | Value |
+| ----- | ----- |
+| Static hostname | `fedora-45-fractal` |
+| Pretty hostname | unset |
+| OS | Fedora Linux 45 Workstation |
+| Desktop | GNOME Shell `51.2` on Wayland |
+
+---
+
+## Hardware
+
+| Component | Detail |
+| --------- | ------ |
+| Motherboard | ASUS ROG STRIX B650E-F |
+| CPU | AMD Ryzen 9 7900X |
+| RAM | 64 GB |
+| Storage | 4 TB |
+| GPU (display) | AMD Ryzen 9 7900X iGPU (primary) |
+| GPU (compute) | NVIDIA RTX 4070 |
+
+---
+
+## Boot and kernel
+
+| Setting | Value |
+| ------- | ----- |
+| Default kernel | `7.3.9-300.fc45.x86_64` |
+| Fallback kernel | `7.3.6-100.fc43.x86_64` |
+| Installed-kernel limit | `installonly_limit=2` |
+| Rescue kernel | `dracut-config-rescue` removed; no rescue entry |
+| AMD lockup timeout | `amdgpu.lockup_timeout=10000` |
+| AMD GFXOFF mitigation | `amdgpu.ppfeaturemask=0xfff73fff` |
+
+`amdgpu.ppfeaturemask=0xfff73fff` was added on 2026-11-13 to disable
+GFXOFF after iGPU `gfx` ring timeouts caused GPU MODE2 resets and
+`gnome-shell` `SIGABRT` session logouts.
+
+Fedora was upgraded from 43 to 45 on 2026-12-16 with
+`dnf system-upgrade --allowerasing`. The upgrade removed `gpgme2pp`
+and `scrcpy`. A temporary root LVM snapshot was used as rollback
+protection and deleted after the successful upgrade.
+
+---
+
+## NVIDIA
+
+| Setting | Value |
+| ------- | ----- |
+| Driver version | `620.85.02` |
+| Driver source | RPM Fusion `akmod` |
+| Role | Compute (display on iGPU) |
+| CUDA toolkit | `13.2` |
+
+---
+
+## Package and repo configuration
+
+| Item | State |
+| ---- | ----- |
+| `/etc/dnf/dnf.conf` | `exclude=kernel` |
+| Dropbox repo | Disabled — `/etc/yum.repos.d/dropbox.repo`, `enabled=0` |
+| CUDA repo | `cuda-fedora45-x86_64` — `/etc/yum.repos.d/cuda-fedora45.repo` |
+| CUDA driver exclusion | `nvidia-driver* xorg-x11-drv-nvidia* nvidia-settings* nvidia-modprobe* nvidia-persistenced* akmod-nvidia*` |
+| Docker | Server `29.10.1`; NVIDIA runtime registered; 7 containers |
+
+---
+
+## Paths and symlinks
+
+| Path | Notes |
+| ---- | ----- |
+| Ollama models | `/usr/local/lib/ollama` → `~/dev/models/ollama/lib` |
+| Cursor | AppImage at `~/apps/cursor.AppImage` (v3.4.20) |
+
+---
+
+## Storage
+
+VG `fedora` is backed by RAID1 device `md127`
+(`nvme0n1p3` + `nvme1n1p3`).
+
+| LV | Size / mount |
+| -- | ------------ |
+| `root` | `220G` |
+| `data` | `625.30G` — `/mnt/devops` |
+| `docker` | `500G` |
+| `home` | `500G` |
+| `swap` | `16G` |
+
+Root was expanded from `120G` to `220G` on 2026-11-13 by shrinking
+the `data` LV.
+
+---
+
+## Security and hardening
+
+- `sshd` disabled on 2026-12-16; no accepted SSH logins had been
+  observed since 2026-05-15. Re-enable if deliberately required with
+  `sudo systemctl enable --now sshd`.
+- SmokePing publishes only on `127.0.0.1:80`; previous wildcard
+  exposure on `0.0.0.0:80` / `[::]:80` was removed.
+- Weekly Lynis monitoring runs Sunday around 10:00 through
+  `/usr/local/bin/lynis-watch.sh` and
+  `/etc/systemd/system/lynis-watch.{service,timer}`.
+- Lynis alerts only on new warnings or a hardening-index decrease.
+  Fedora 45 baseline hardening index: `70`.
+- `/etc/lynis/custom.prf` contains `skip-test=FINT-4316`; AIDE is
+  deliberately not used.
+- Fedora `security-lab` package group installed; OWASP ZAP installed
+  through Flatpak.
+- Antigravity repository currently uses Google's official
+  `gpgcheck=0` configuration.
+
+---
+
+## Backups
+
+- Backend: `restic` → `rclone:dropbox:fractal-bu`.
+- Script: `~/admin/admin-scripts/backup-fractal.sh`.
+- Schedule: weekly cron, Friday 17:00.
+- Retention: `keep-last 8`.
+- Since 2026-12-16, `restic forget` uses
+  `--group-by paths,tags` so hostname changes do not split retention
+  groups.
+- Backup exit code `3` from unreadable root-only `/etc` files is
+  tolerated so `forget --prune` still runs. Previously `set -e`
+  aborted the script and pruning had not run since August 2026.
+- Restore test passed on 2026-11-16.
+- Last verified snapshot: `8201c864` (2026-12-11).
+
+---
+
+## Verified toolchain (2026-12-16)
+
+Factual snapshot of the current workstation. This table does **not** add
+install requirements; authoritative machine-setup rules live in
+`rules/production-policy.md` and `rules/language-policies.md`.
+
+| Item | Value |
+| ---- | ----- |
+| OS | Fedora Linux 45 Workstation, x86_64 |
+| GPU | NVIDIA GeForce RTX 4070 |
+| NVIDIA driver | `620.85.02` |
+| Python version manager | pyenv |
+| Active Python | 3.11.9 |
+| Package / tool runner | uv `0.13.13` |
+| Ruff | `0.14.10` (canonical formatter/linter) |
+| mypy | `1.20.2` (canonical strict type checker) |
+| pre-commit | `4.6.2` |
+| Python stdlib verification | `ssl`, `sqlite3`, `ctypes`, `lzma`, `bz2`, `readline` load successfully |
+| GitHub CLI | authenticated to GitHub over HTTPS |
+| Docker | server `29.10.1` |
+| CMake | `4.3.0` |
+| GCC | `16.2.1` |
+| IDEs present | VS Code, Cursor, PyCharm, CLion, DataGrip |

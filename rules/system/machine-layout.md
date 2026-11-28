@@ -1,7 +1,7 @@
 # Machine Layout
 
 **Status:** Descriptive system reference
-**Last verified:** 2026-08-19
+**Last verified:** 2026-12-16
 
 ## Purpose
 
@@ -12,16 +12,16 @@ This file is a concise map of **this workstation's current physical and logical 
 - This file records implementation: canonical user-facing paths, backing-storage paths, symlinks, and policy-authorized exceptions.
 - It does not create new placement rules, a second taxonomy, or a disk-usage report.
 
-Companion identity/toolchain snapshot: `rules/system/machine-fedora-43-fractal.md`.
+Companion identity/toolchain snapshot: `rules/system/machine-fedora-45-fractal.md`.
 
 ## Machine Identity
 
 | Field | Value |
 | ----- | ----- |
-| Static hostname | `fedora-43-fractal` |
-| Pretty hostname | `Fedora_43-Fractal` |
-| OS | Fedora Linux 43 Workstation (`VERSION_ID=43`) |
-| Kernel | `6.17.8-200.fc43.x86_64` |
+| Static hostname | `fedora-45-fractal` |
+| Pretty hostname | unset |
+| OS | Fedora Linux 45 Workstation (`VERSION_ID=45`) |
+| Kernel | `7.3.9-300.fc45.x86_64` |
 
 ## Storage Model
 
@@ -36,13 +36,13 @@ nvme1n1 (WD_BLACK SN850X 2000GB)   ─┘
 
 | Mount | Backing LV / device | Role |
 | ----- | ------------------- | ---- |
-| `/` | `fedora-root` | OS. `/workspace` is a **directory on this filesystem**, not its own mount. |
-| `/home` | `fedora-home` | `$HOME`, including `~/dev` and most canonical dirs |
+| `/` | `fedora-root` (`220G`) | OS. `/workspace` is a **directory on this filesystem**, not its own mount. |
+| `/home` | `fedora-home` (`500G`) | `$HOME`, including `~/dev` and most canonical dirs |
 | `/boot` | `nvme0n1p2` | Boot |
 | `/boot/efi` | `nvme0n1p1` | ESP |
-| `/var/lib/docker` | `fedora-docker` | Docker data |
-| `/mnt/devops` | `fedora-data` | Extra LV mount. **Not** part of the `$HOME` taxonomy. |
-| `[SWAP]` | `fedora-swap` + `zram0` | Swap |
+| `/var/lib/docker` | `fedora-docker` (`500G`) | Docker data |
+| `/mnt/devops` | `fedora-data` (`625.30G`) | Extra LV mount. **Not** part of the `$HOME` taxonomy. |
+| `[SWAP]` | `fedora-swap` (`16G`) + `zram0` | Swap |
 
 Boot partitions on `nvme1n1` exist but are not mounted (mirror disk).
 

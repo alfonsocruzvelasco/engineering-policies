@@ -2,7 +2,7 @@
 
 **Status:** Authoritative
 **Owner:** Security Team
-**Last updated:** 2026-04-10
+**Last updated:** 2026-12-16
 **Policy Reference:** security-policy.md Section 14.6, Section 19 PI-7 (repo-level AI agent configuration), Section 21
 
 ---
@@ -23,6 +23,7 @@ CISO + VP Engineering approval with documented compensating controls.
 |----|----------------|-----------|----------|------------|----------|-----------------------|
 | CIFSwitch (CVE-2026-46243) | cifs-utils 7.5 installed on Fedora 43 | Alfonso Cruz | — | 2026-06-01 | 2026-06-15 | cifs-utils installed but CIFS service not running. SELinux enforcing on Fedora 43 prevents the namespace-switching exploit chain per researcher confirmation (Fedora 40-44 default SELinux blocks CIFSwitch). Update kernel when Fedora 43 ships upstream fix (commit 3da1fdf backport). Remove cifs-utils if SMB/CIFS network shares are not actively used. |
 | EXCEPTION-TOKEN-001 | Squeezr localhost proxy | ANTHROPIC_BASE_URL → localhost:8080 | — | 2026-06-08 | 2026-09-06 | Local dev only. No production. No sessions with credentials or PII. Local Ollama backend mandatory. Review: quarterly. |
+| ANTIGRAVITY-REPO-001 | Antigravity repository `gpgcheck=0` | Alfonso Cruz | — | 2026-12-16 | 2027-03-16 | Official Google repository configuration retained. Repository accessed over HTTPS only. `repo_gpgcheck=1` was tested with Google's Artifact Registry key and failed with `Bad PGP signature`; configuration was reverted to Google's official settings. Reassess at sunset. |
 
 ## Expired/Closed Exceptions
 
