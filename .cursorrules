@@ -1,0 +1,9 @@
+# Cursor repository boundary
+
+- Operate only within this repository.
+- Do not read, search, modify, or inspect files outside this repository, including ~/.cursor, ~/.grok, ~/.config, or other repositories.
+- Do not retry blocked operations with broader permissions.
+- Do not request or use `requiredPermissions: ["all"]`.
+- If an operation is blocked by sandbox or permissions, stop and report the blocked operation to the user.
+- Do not commit or push unless the user explicitly approves the diff.
+- This repository uses Jujutsu (`jj`) for commits and pushes. Do not use `git commit`.
