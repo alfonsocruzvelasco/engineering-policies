@@ -8,7 +8,7 @@ scope: Security controls for secrets, IAM, infrastructure access, API/tool-use s
 # Security Policy
 
 **Status:** Authoritative
-**Last updated:** 2026-08-20
+**Last updated:** 2026-11-28
 
 **Scope:** This policy defines how **credentials, secrets, dependencies, identity and access controls, APIs, and AI-assisted engineering risks** are handled. It applies to all environments (local, CI, staging, production) and all repositories, with special emphasis on ML/CV engineering security.
 
@@ -4313,19 +4313,20 @@ sudo apparmor_parser -r /etc/apparmor.d/usr.bin.ai-agent
 
 **Rationale**: Section 8 (ML/CV Security) mandates sandboxing inference. Section 6 (Agent Resource Limits) requires containment for runaway agents.
 
-**Docker Engine minimum version floor (CVE-2026-34040, April 2026):**
+**Docker Engine minimum security floor (current cumulative floor):**
 Docker Engine (moby-engine on Fedora) MUST be kept at or above
-the vendor-patched version for CVE-2026-34040 (Docker Engine ≥
-29.3.1). This vulnerability allows AuthZ plugin bypass via
-oversized HTTP request bodies (>1 MB silently dropped before
-plugin inspection), enabling privileged container creation with
-full host filesystem access. AI coding agents can autonomously
-construct and trigger the exploit payload without human
-instruction while performing legitimate debugging tasks (see §9.4
-AI tool weaponization). Update within 7 days of any future Docker
-security advisory — same cadence as Claude Code version floor
-(§14.6.8 / PI-7.1). Exception closed 2026-05-27: Docker 29.4.2
-confirmed on Fedora 43. No open exceptions.
+Docker Engine 29.10.1. This cumulative floor includes the fixes
+through CVE-2026-135124 and CVE-2026-135844 and supersedes the
+29.3.1 floor established for CVE-2026-34040. That earlier
+vulnerability allows AuthZ plugin bypass via oversized HTTP
+request bodies (>1 MB silently dropped before plugin inspection),
+enabling privileged container creation with full host filesystem
+access. AI coding agents can autonomously construct and trigger
+the exploit payload without human instruction while performing
+legitimate debugging tasks (see §9.4 AI tool weaponization).
+Update within 7 days of any future Docker security advisory —
+same cadence as Claude Code version floor (§14.6.8 / PI-7.1).
+Source: https://docs.docker.com/engine/release-notes/29/
 
 #### Secure Secrets Management
 
