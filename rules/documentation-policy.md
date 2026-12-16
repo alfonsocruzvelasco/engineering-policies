@@ -302,3 +302,19 @@ This section records:
 **Alternatives considered:**
 - Option A: Switch all three to AppImages.
 - Option B: Keep vendor `.el8` RPMs and record the deviation (chosen).
+
+**Date:** 2026-12-16
+**Type:** Decision
+**Title:** CUDA host compiler pinned to GCC 15
+**Owner:** Alfonso Cruz
+**Context:** Fedora 45 ships GCC 16; CUDA 13.2 `nvcc` refuses GCC > 15.
+**Decision:** Install the Fedora `gcc15` compat packages and point `nvcc` and CMake at `g++-15` via `NVCC_CCBIN` and `CUDAHOSTCXX`.
+**Rationale:** Keeps the system compiler on GCC 16 while giving CUDA a supported host toolchain.
+**Consequences:**
+- Positive: CUDA builds work without unsupported-compiler flags.
+- Negative: Extra `gcc15` packages and env wiring to maintain until CUDA catches up.
+- Follow-ups: Review when a CUDA release supports GCC 16; then remove the pin.
+**Alternatives considered:**
+- Option A: `-allow-unsupported-compiler` (can produce code that builds but computes wrong results).
+- Option B: Switch the system compiler to GCC 15.
+- Option C: Pin CUDA host compiler to GCC 15 via `gcc15` packages (chosen).

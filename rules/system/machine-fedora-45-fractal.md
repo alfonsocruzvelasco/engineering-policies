@@ -41,12 +41,13 @@ scope: Recorded machine state for fedora-45-fractal (not normative policy)
 
 | Setting | Value |
 | ------- | ----- |
-| Default kernel | `7.3.9-300.fc45.x86_64` |
-| Fallback kernel | `7.3.6-100.fc43.x86_64` |
+| Default kernel | `7.3.9-300.fc45.x86_64` (GRUB default) |
+| Fallback kernel | `7.3.6-100.fc43.x86_64` (second GRUB entry) |
 | Installed-kernel limit | `installonly_limit=2` |
 | Rescue kernel | `dracut-config-rescue` removed; no rescue entry |
 | AMD lockup timeout | `amdgpu.lockup_timeout=10000` |
 | AMD GFXOFF mitigation | `amdgpu.ppfeaturemask=0xfff73fff` |
+| GRUB cmdline | Both entries and `GRUB_CMDLINE_LINUX` carry `amdgpu.lockup_timeout=10000 amdgpu.ppfeaturemask=0xfff73fff` |
 
 `amdgpu.ppfeaturemask=0xfff73fff` was added on 2026-11-13 to disable
 GFXOFF after iGPU `gfx` ring timeouts caused GPU MODE2 resets and
@@ -56,6 +57,16 @@ Fedora was upgraded from 43 to 45 on 2026-12-16 with
 `dnf system-upgrade --allowerasing`. The upgrade removed `gpgme2pp`
 and `scrcpy`. A temporary root LVM snapshot was used as rollback
 protection and deleted after the successful upgrade.
+
+The fallback kernel's `kmod-nvidia` is `580` and does not match the
+`620` userspace: display works on the iGPU; the RTX 4070 does not on
+that entry. Remove the fallback kernel and its `kmod-nvidia` (installed
+from `@commandline`, so `dnf` will not remove it automatically) after
+the next `fc45` kernel is installed.
+
+Display topology verified 2026-12-16: the AMD iGPU is the only DRM
+display card (`card1`, vendor `0x1002`, `boot_vga=1`). No `amdgpu`
+resets and no `gnome-shell` coredumps in the 7 days after the upgrade.
 
 ---
 
@@ -67,6 +78,7 @@ protection and deleted after the successful upgrade.
 | Driver source | RPM Fusion `akmod` |
 | Role | Compute (display on iGPU) |
 | CUDA toolkit | `13.2` |
+| CUDA host compiler | `gcc15` / `gcc15-c++` `15.3.1-1.fc45` for `nvcc` only; system compiler stays GCC 16. `NVCC_CCBIN=/usr/bin/g++-15` and `CUDAHOSTCXX=/usr/bin/g++-15` in `~/.bashrc` (terminals) and `~/.config/environment.d/cuda-host.conf` (graphical session). Remove both env vars and the `gcc15` packages once CUDA supports GCC 16. Verified: `nvcc -x cu -c /dev/null` succeeds. |
 
 ---
 
@@ -78,6 +90,9 @@ protection and deleted after the successful upgrade.
 | Dropbox repo | Disabled — `/etc/yum.repos.d/dropbox.repo`, `enabled=0` |
 | CUDA repo | `cuda-fedora45-x86_64` — `/etc/yum.repos.d/cuda-fedora45.repo` |
 | CUDA driver exclusion | `nvidia-driver* xorg-x11-drv-nvidia* nvidia-settings* nvidia-modprobe* nvidia-persistenced* akmod-nvidia*` |
+| Repos removed | `windsurf.repo`, `sublime-text.repo` (apps not installed) |
+| CUDA 12 leftovers removed | Leftover CUDA 12 packages from the Fedora 41 repo removed (`cuda-driver-devel-12-9`, `cuda-opencl-12-8`/`12-9`, `cuda-toolkit-12*-config-common`) |
+| Snap | `refresh.retain=2` |
 | Docker | Server `29.10.1`; NVIDIA runtime registered; 7 containers |
 
 ---
@@ -129,6 +144,8 @@ the `data` LV.
   `gpgcheck=0` configuration.
 - Secure Boot disabled; fwupd UEFI dbx update `20260707`
   deliberately not applied while Secure Boot stays off.
+- Journald capped at 1 GB via
+  `/etc/systemd/journald.conf.d/size.conf` (`SystemMaxUse=1G`).
 
 ---
 
@@ -170,7 +187,7 @@ install requirements; authoritative machine-setup rules live in
 | GitHub CLI | authenticated to GitHub over HTTPS |
 | Docker | server `29.10.1` |
 | CMake | `4.3.0` |
-| GCC | `16.2.1` |
+| GCC | `16.2.1` (system); CUDA host compiler `g++-15` via `gcc15` packages — see NVIDIA section |
 | Rust | rustup stable, rustc `1.100.1` |
 | jj (Jujutsu) | `0.48.0` via cargo (`~/.cargo/bin/jj`) |
 | pip | pyenv 3.11.9: pip `24.0`; system Python 3.15: pip `26.1.2` (not for project work) |
