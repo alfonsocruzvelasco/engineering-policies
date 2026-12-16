@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project follows Semantic Versioning guidance in `rules/versioning-and-release-policy.md`.
 
 ## [Unreleased]
+- 2026-12-16: Corrected Fedora 45 workstation facts (dnf exclusions, Cursor RPM path, Rust/jj/pip inventory, Secure Boot/dbx note) and recorded the vendor `.el8` RPM editor decision in `documentation-policy.md`.
 - 2026-12-16: Renamed the workstation snapshot to `rules/system/machine-fedora-45-fractal.md` and recorded the Fedora 43→45 upgrade state (hostname, kernel/boot, NVIDIA/CUDA, storage, hardening, backups, toolchain).
 - 2026-11-28: Raised the Docker Engine cumulative security floor from 29.3.1 to 29.10.1 based on current official Docker Engine security release notes.
 - 2026-11-10: Refreshed active no-extra-cost model routing from primary vendor docs: Grok 4.7 is the durable Cursor default (included Cursor Models pool); GPT-5.3 Codex and Gemini 4 Argon remain freeze-allowed only on legacy Other Models included allowance and stay frozen on The X Subscription prepaid-credit path; Codex general route is GPT-6.1 Sol with GPT-6.1 Terra specialized and GPT-6 Astra hardest; Claude Fable 5.2 is a dated Claude Pro included ultra-hard window through 2026-11-16 23:59 PT then frozen; SPEND FREEZE and On-Demand Disabled unchanged.

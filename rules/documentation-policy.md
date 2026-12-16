@@ -288,4 +288,17 @@ This section records:
 
 ## Log entries
 
-(Empty — add new entries below this line.)
+**Date:** 2026-12-16
+**Type:** Decision
+**Title:** Keep Cursor, VS Code, and Windsurf as vendor `.el8` RPMs
+**Owner:** Alfonso Cruz
+**Context:** `development-environment-policy.md` prefers AppImages for desktop editors. Cursor, VS Code (`code`), and Windsurf (`devin-desktop`) are already vendor `.el8` RPMs updated through `dnf` from the vendors' repos.
+**Decision:** Keep Cursor, VS Code (`code`), and Windsurf (`devin-desktop`) as vendor `.el8` RPMs instead of AppImages.
+**Rationale:** Vendor RPM repos keep updates on the normal `dnf` path.
+**Consequences:**
+- Positive: Updates via vendor `dnf` repos.
+- Negative: Deviates from AppImage-preferred convention.
+- Follow-ups: Revisit if an RPM breaks on a Fedora upgrade.
+**Alternatives considered:**
+- Option A: Switch all three to AppImages.
+- Option B: Keep vendor `.el8` RPMs and record the deviation (chosen).

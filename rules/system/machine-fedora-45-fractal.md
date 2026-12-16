@@ -74,7 +74,7 @@ protection and deleted after the successful upgrade.
 
 | Item | State |
 | ---- | ----- |
-| `/etc/dnf/dnf.conf` | `exclude=kernel` |
+| `/etc/dnf/dnf.conf` | No exclusions. `exclude=kernel` removed 2026-12-16: it only matched the empty `kernel` metapackage, so `kernel-core`/`kernel-modules` kept updating. |
 | Dropbox repo | Disabled — `/etc/yum.repos.d/dropbox.repo`, `enabled=0` |
 | CUDA repo | `cuda-fedora45-x86_64` — `/etc/yum.repos.d/cuda-fedora45.repo` |
 | CUDA driver exclusion | `nvidia-driver* xorg-x11-drv-nvidia* nvidia-settings* nvidia-modprobe* nvidia-persistenced* akmod-nvidia*` |
@@ -87,7 +87,7 @@ protection and deleted after the successful upgrade.
 | Path | Notes |
 | ---- | ----- |
 | Ollama models | `/usr/local/lib/ollama` → `~/dev/models/ollama/lib` |
-| Cursor | AppImage at `~/apps/cursor.AppImage` (v3.4.20) |
+| Cursor | RPM `cursor` 3.34.23 (`.el8`) from the Cursor repo, `/usr/share/cursor`; no AppImage installed |
 
 ---
 
@@ -127,6 +127,8 @@ the `data` LV.
   through Flatpak.
 - Antigravity repository currently uses Google's official
   `gpgcheck=0` configuration.
+- Secure Boot disabled; fwupd UEFI dbx update `20260707`
+  deliberately not applied while Secure Boot stays off.
 
 ---
 
@@ -169,4 +171,7 @@ install requirements; authoritative machine-setup rules live in
 | Docker | server `29.10.1` |
 | CMake | `4.3.0` |
 | GCC | `16.2.1` |
+| Rust | rustup stable, rustc `1.100.1` |
+| jj (Jujutsu) | `0.48.0` via cargo (`~/.cargo/bin/jj`) |
+| pip | pyenv 3.11.9: pip `24.0`; system Python 3.15: pip `26.1.2` (not for project work) |
 | IDEs present | VS Code, Cursor, PyCharm, CLion, DataGrip |
