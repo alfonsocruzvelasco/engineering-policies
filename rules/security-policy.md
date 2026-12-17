@@ -546,6 +546,8 @@ escalation, or host/control-plane access).
 
 **Full details:** See `references/security-enterprise-controls-reference.md` and `references/sandboxing-ai-agents-100x-faster.pdf`.
 
+**Credential destination binding (CVE-2026-136998).** Credential brokers and proxies that inject secrets into agent requests MUST check, on every credential-bearing request, that the actual destination is in the explicitly approved destination set for that credential. This check MUST be enforced outside the sandbox and independently of agent-, kit- or plugin-supplied configuration. A missing or empty destination set MUST deny injection. Any change to credential scope or approved destinations MUST invalidate the prior authorization and require fresh human approval. A general network allowlist entry does not authorize credential injection.
+
 ---
 ## 8.3) Observability Platform Link and URL Parameter Safety (LangSmith `baseUrl`-style risks)
 

@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project follows Semantic Versioning guidance in `rules/versioning-and-release-policy.md`.
 
 ## [Unreleased]
+- 2026-12-17: Added credential-to-destination binding for agent credential brokers and proxies, requiring fail-closed destination checks outside the sandbox (CVE-2026-136998).
 - 2026-12-17: Recorded exposed-service fixes; unused package/application, Snap, and Ollama removal; stale firewalld-policy and home/cache cleanup; Python 3.11.9 global ML-environment reduction; Node 20 removal; and deliberately retained workstation components.
 - 2026-12-16: Recorded CUDA host-compiler GCC 15 pin, journald/snap caps, removed Windsurf/Sublime/CUDA-12 leftovers, GRUB fallback NVIDIA mismatch, and display-topology verification on fedora-45-fractal; decision logged in `documentation-policy.md`.
 - 2026-12-16: Corrected Fedora 45 workstation facts (dnf exclusions, Cursor RPM path, Rust/jj/pip inventory, Secure Boot/dbx note) and recorded the vendor `.el8` RPM editor decision in `documentation-policy.md`.
