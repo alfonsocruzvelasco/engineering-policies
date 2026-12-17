@@ -106,18 +106,31 @@ Cleanup on 2026-12-17 removed:
   `/snap`, and `~/snap`.
 - `security-menus` (launchers only; `security-lab` tools remain
   installed) and `xfce4-terminal`.
+- Ollama completely: models `gemma4`, `llama3.1`, and `qwen3-coder`;
+  `/usr/local/bin/ollama`, `/usr/local/lib/ollama`,
+  `/usr/share/ollama`, `ollama.service`, and the `ollama` user and
+  group. This freed 35.5 GB.
 - Applications/tooling: AppFlowy, ZAP, Postman, Blender, Chromium,
   GNOME Boxes with QEMU/libvirt, Rhythmbox, Phoronix Test Suite,
   SmartGit, `kubernetes-client` 1.29,
-  `golang-github-pressly-goose`, and Sublime Text leftovers under
-  `/opt`.
+  `golang-github-pressly-goose`, Flatpak `org.gnome.Extensions`
+  (RPM version retained), and Sublime Text leftovers under `/opt`.
 
 `gdb` and `tmux` were marked user-installed with `dnf mark user` so
 autoremove keeps them.
 
 Deliberately retained: `akmods` (rebuilds `kmod-nvidia`), all Docker
 database volumes, DisplayCAL (startup calibration of both displays),
-Discord, Slack, Antigravity, and Devin.
+Discord, Slack, Antigravity, Devin, and TeX Live.
+
+Home/cache cleanup on 2026-12-17 removed old JetBrains per-version
+data (`2024.x`, `2025.x`, `2026.1`, and `2026.2`) from
+`~/.local/share/JetBrains`, reducing it from 52 GB to 31 GB; only
+`2026.3` remains. It also removed the npm cache, Gradle caches,
+`~/.m2`, and stale tool folders: `.phoronix-test-suite`,
+`.texlive2023`, `.codeium`, `.continue`, `.eclipse`, `.lemminx`,
+TabNine, Windsurf, Blender and Rhythmbox configs, and
+`firefox-cleanup-quarantine`.
 
 ---
 
@@ -125,7 +138,6 @@ Discord, Slack, Antigravity, and Devin.
 
 | Path | Notes |
 | ---- | ----- |
-| Ollama models | `/usr/local/lib/ollama` → `~/dev/models/ollama/lib` |
 | Cursor | RPM `cursor` 3.34.23 (`.el8`) from the Cursor repo, `/usr/share/cursor`; no AppImage installed |
 
 ---
@@ -156,6 +168,8 @@ the `data` LV.
   future Fedora upgrades.
 - `/etc/ssh/sshd_config` was replaced by the packaged
   `sshd_config.rpmnew`; differences were comments only.
+- `/etc/cups/cups-browsed.conf` was replaced by its `.rpmnew`; stale
+  `.rpmsave` files were removed.
 - `passim.service` was masked after it was found listening on
   `0.0.0.0:27500`.
 - GNOME `wsdd` was disabled with
