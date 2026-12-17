@@ -9,7 +9,7 @@ scope: Recorded machine state for fedora-45-fractal (not normative policy)
 
 **Purpose:** Factual snapshot of the primary development workstation. For install conventions (e.g. AppImages), see `rules/development-environment-policy.md`.
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-17
 
 ---
 
@@ -92,8 +92,32 @@ resets and no `gnome-shell` coredumps in the 7 days after the upgrade.
 | CUDA driver exclusion | `nvidia-driver* xorg-x11-drv-nvidia* nvidia-settings* nvidia-modprobe* nvidia-persistenced* akmod-nvidia*` |
 | Repos removed | `windsurf.repo`, `sublime-text.repo` (apps not installed) |
 | CUDA 12 leftovers removed | Leftover CUDA 12 packages from the Fedora 41 repo removed (`cuda-driver-devel-12-9`, `cuda-opencl-12-8`/`12-9`, `cuda-toolkit-12*-config-common`) |
-| Snap | `refresh.retain=2` |
 | Docker | Server `29.10.1`; NVIDIA runtime registered; 7 containers |
+
+Cleanup on 2026-12-17 removed:
+
+- VM guest agents: `hyperv-daemons`, `qemu-guest-agent`,
+  `open-vm-tools`, `virtualbox-guest-additions`, and `spice-vdagent`.
+- Unused services/packages: `livesys-scripts`, `intel-lpmd`,
+  `iscsi-initiator-utils`, `stratisd`, `pcp`, `httpd`, `mosquitto`,
+  `ntpsec`, the SmokePing RPM, `gnome-user-share`, and `kismet`.
+  SmokePing now runs in Docker only.
+- Snap completely: `snapd`, all snaps, `/var/lib/snapd`, `/var/snap`,
+  `/snap`, and `~/snap`.
+- `security-menus` (launchers only; `security-lab` tools remain
+  installed) and `xfce4-terminal`.
+- Applications/tooling: AppFlowy, ZAP, Postman, Blender, Chromium,
+  GNOME Boxes with QEMU/libvirt, Rhythmbox, Phoronix Test Suite,
+  SmartGit, `kubernetes-client` 1.29,
+  `golang-github-pressly-goose`, and Sublime Text leftovers under
+  `/opt`.
+
+`gdb` and `tmux` were marked user-installed with `dnf mark user` so
+autoremove keeps them.
+
+Deliberately retained: `akmods` (rebuilds `kmod-nvidia`), all Docker
+database volumes, DisplayCAL (startup calibration of both displays),
+Discord, Slack, Antigravity, and Devin.
 
 ---
 
@@ -126,11 +150,23 @@ the `data` LV.
 
 ## Security and hardening
 
-- `sshd` disabled on 2026-12-16; no accepted SSH logins had been
-  observed since 2026-05-15. Re-enable if deliberately required with
-  `sudo systemctl enable --now sshd`.
-- SmokePing publishes only on `127.0.0.1:80`; previous wildcard
-  exposure on `0.0.0.0:80` / `[::]:80` was removed.
+- `sshd` was found enabled and listening on `0.0.0.0:22` after the
+  Fedora 45 upgrade despite being disabled on 2026-12-16. It was
+  disabled again and confirmed disabled after reboot. Re-check after
+  future Fedora upgrades.
+- `/etc/ssh/sshd_config` was replaced by the packaged
+  `sshd_config.rpmnew`; differences were comments only.
+- `passim.service` was masked after it was found listening on
+  `0.0.0.0:27500`.
+- GNOME `wsdd` was disabled with
+  `gsettings set org.gnome.system.wsdd display-mode disabled`.
+- Stale permanent firewalld policies were moved to
+  `/root/firewalld-backup-20261217/`: `docker-forwarding.xml`,
+  `docker-forwarding.xml.old`, `libvirt-routed-in`,
+  `libvirt-routed-out`, and `libvirt-to-host`. The permanent
+  `docker-forwarding.xml` caused `NAME_CONFLICT` at boot because
+  Docker creates it dynamically. Remaining `ZONE_ALREADY_SET`
+  warnings for Docker bridges are known and harmless.
 - Weekly Lynis monitoring runs Sunday around 10:00 through
   `/usr/local/bin/lynis-watch.sh` and
   `/etc/systemd/system/lynis-watch.{service,timer}`.
@@ -138,8 +174,8 @@ the `data` LV.
   Fedora 45 baseline hardening index: `70`.
 - `/etc/lynis/custom.prf` contains `skip-test=FINT-4316`; AIDE is
   deliberately not used.
-- Fedora `security-lab` package group installed; OWASP ZAP installed
-  through Flatpak.
+- Fedora `security-lab` tools remain installed; `security-menus`
+  launchers and OWASP ZAP were removed.
 - Antigravity repository currently uses Google's official
   `gpgcheck=0` configuration.
 - Secure Boot disabled; fwupd UEFI dbx update `20260707`
@@ -166,7 +202,7 @@ the `data` LV.
 
 ---
 
-## Verified toolchain (2026-12-16)
+## Verified toolchain (2026-12-17)
 
 Factual snapshot of the current workstation. This table does **not** add
 install requirements; authoritative machine-setup rules live in
@@ -191,4 +227,12 @@ install requirements; authoritative machine-setup rules live in
 | Rust | rustup stable, rustc `1.100.1` |
 | jj (Jujutsu) | `0.48.0` via cargo (`~/.cargo/bin/jj`) |
 | pip | pyenv 3.11.9: pip `24.0`; system Python 3.15: pip `26.1.2` (not for project work) |
+| Node.js | Node 24 default; Node `20.19.3` removed from nvm |
 | IDEs present | VS Code, Cursor, PyCharm, CLion, DataGrip |
+
+The global ML stack was removed from pyenv Python 3.11.9:
+`tensorflow*`, `keras`, `tensorboard*`, `torch`, `torchvision`,
+`triton`, and `nvidia-*` CUDA wheels. The global environment shrank
+from 9.0 GB to 2.8 GB. Its previous package state is saved at
+`~/pyenv-3.11.9-global-freeze-20261217.txt`. ML frameworks now live
+in project virtual environments only.
