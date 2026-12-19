@@ -888,6 +888,15 @@ workaround under active SPEND FREEZE.
 Reference-only future evaluation example:
 https://github.com/taupirho/jev-test (do not vendor/copy/integrate).
 
+**Vendor update verified 2026-12-19 — Regional processing endpoints.**
+TypeSafe documents automatic routing through `https://api.typesafe.ai`, without guaranteeing successive requests stay in the same region. The region-locked `https://api.us.typesafe.ai` endpoint guarantees US-only request processing at 1.1× the applicable model rate.
+
+Source: https://docs.typesafe.ai/api/regional-endpoints
+
+Before any future Jev activation involving private repositories or artifacts, reassess regional processing requirements, contractual/DPA guarantees, endpoint configuration, and billing.
+
+**Status unchanged:** UNAVAILABLE. SPEND FREEZE remains active. No integration or authorization is implied.
+
 **caveman (JuliusBrussee): APPROVED. MIT. Output compression skill, ultra mode.**
 
 **ooples/token-optimizer-mcp: APPROVED. MIT. Caching MCP for repeat reads.**
